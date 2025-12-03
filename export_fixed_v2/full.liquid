@@ -1,0 +1,245 @@
+{% assign supply_data = Data[0] %}
+{% assign max_supply = supply_data.SUPPLY_MAX | default: 20999999.9769 %}
+{% assign current_supply = supply_data.SUPPLY_CIRCULATING | default: supply_data.SUPPLY_CURRENT | default: 19956951.16 %}
+
+{% comment %}Convert to numbers for proper calculation{% endcomment %}
+{% assign current_supply_num = current_supply | times: 1.0 %}
+{% assign max_supply_num = max_supply | times: 1.0 %}
+{% assign percent_mined = current_supply_num | divided_by: max_supply_num | times: 100 | round: 2 %}
+{% assign remaining_supply = max_supply_num | minus: current_supply_num | round: 2 %}
+{% assign unspendable_supply = 230.09 %}
+
+{% comment %}Calculate current halving epoch{% endcomment %}
+{% assign current_block_height = supply_data.block_height | default: supply_data.BLOCK_HEIGHT | default: 926296 %}
+{% assign blocks_per_day = 144 %}
+{% assign difficulty = supply_data.difficulty | default: 0 %}
+{% assign current_reward = 3.125 %}
+{% assign next_halving_block = 1050000 %}
+{% assign blocks_until_halving = next_halving_block | minus: current_block_height %}
+{% assign days_until_halving = blocks_until_halving | divided_by: blocks_per_day | round %}
+{% assign current_epoch = 5 %}
+
+{% comment %}Emission data for graph{% endcomment %}
+{% assign emission_data = supply_data.EMISSION_DATA %}
+{% assign graph_width = 400 %}
+{% assign graph_height = 200 %}
+{% assign max_year = 2032 %}
+{% assign min_year = 2009 %}
+{% assign year_range = max_year | minus: min_year %}
+
+{% comment %}Quotes for the daily quote{% endcomment %}
+{% assign quotes = "I've been working on a new electronic cash system that's fully peer-to-peer, with no trusted third party.|The root problem with conventional currency is all the trust that's required to make it work.|The central bank must be trusted not to debase the currency, but the history of fiat currencies is full of breaches of that trust.|Banks must be trusted to hold our money and transfer it electronically, but they lend it out in waves of credit bubbles with barely a fraction in reserve.|The Times 03/Jan/2009 Chancellor on brink of second bailout for banks.|It might make sense just to get some in case it catches on. If enough people think the same way, that becomes a self fulfilling prophecy.|Lost coins only make everyone else's coins worth slightly more. Think of it as a donation to everyone.|The price of any commodity tends to gravitate toward the production cost.|I'm sure that in 20 years there will either be very large transaction volume or no volume.|Proof-of-work has the nice property that it can be relayed through untrusted middlemen.|Running bitcoin.|A lot of people automatically dismiss e-currency as a lost cause because of all the companies that failed since the 1990s. I hope it's obvious it was only the centrally controlled nature of those systems that doomed them.|In a few decades when the reward gets too small, the transaction fee will become the main compensation for nodes.|Bitcoin generation should end up where it's cheapest. Maybe that will be in cold climates where there's electric heat, where it would be essentially free.|The nature of Bitcoin is such that once version 0.1 was released, the core design was set in stone for the rest of its lifetime.|Being open source means anyone can independently review the code. If it was closed source, nobody could verify the security.|I think the most important part of Bitcoin is the blockchain. That's the real innovation.|Governments are good at cutting off the heads of centrally controlled networks like Napster, but pure P2P networks like Gnutella and Tor seem to be holding their own.|It's very attractive to the libertarian viewpoint if we can explain it properly. I'm better with code than with words though.|Bitcoin is a technological tour de force.|The possibility to be anonymous or pseudonymous relies on you not revealing any identifying information about yourself in connection with the bitcoin addresses you use.|We shouldn't be waiting for [Bitcoin to be used for] bigger transactions.|If you're sad about paying the fee, you could always turn the tables and run a node yourself and maybe someday rake in a 0.44 fee yourself.|Writing a description for this thing for general audiences is bloody hard. There's nothing to relate it to." | split: "|" %}
+{% assign day_of_year = "now" | date: "%j" | plus: 0 %}
+{% assign quote_index = day_of_year | modulo: quotes.size %}
+{% assign quote = quotes[quote_index] %}
+
+<!-- TOP SECTION: Bitcoin logo and progress bar -->
+<div class="layout layout--row layout--center layout--stretch-x top-section">
+  <div class="bitcoin-logo">
+    <div class="bitcoin-symbol" data-pixel-perfect="true">₿</div>
+  </div>
+  <div class="content progress-container stretch-x" data-content-limiter="true">
+    <div class="progress-bar" style="width: {{ percent_mined }}%;">
+      <span class="progress-text" data-pixel-perfect="true">{{ percent_mined }}%</span>
+    </div>
+  </div>
+</div>
+
+<!-- MIDDLE SECTION: Stats columns -->
+<div class="layout layout--row layout--stretch layout--center middle-section">
+  <div class="stats-column stretch-x">
+    <h3>Supply Stats</h3>
+    <div class="stats-item">
+      <span class="stats-label">Maximum Supply:</span>
+      <span class="stats-value">{{ max_supply | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Current Supply:</span>
+      <span class="stats-value">{{ current_supply | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Remaining Supply:</span>
+      <span class="stats-value">{{ remaining_supply | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Percent Mined:</span>
+      <span class="stats-value">{{ percent_mined }}%</span>
+    </div>
+  </div>
+  
+  <div class="stats-column stretch-x">
+    <h3>Halving Info</h3>
+    <div class="stats-item">
+      <span class="stats-label">Current Block:</span>
+      <span class="stats-value">{{ current_block_height | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Current Reward:</span>
+      <span class="stats-value">{{ current_reward }} BTC</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Next Halving:</span>
+      <span class="stats-value">Block {{ next_halving_block | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Blocks Remaining:</span>
+      <span class="stats-value">{{ blocks_until_halving | number_with_delimiter }}</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Est. Days:</span>
+      <span class="stats-value">~{{ days_until_halving }} days</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Next Reward:</span>
+      <span class="stats-value">{{ current_reward | divided_by: 2 }} BTC</span>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM SECTION: Satoshi quote -->
+<div class="layout layout--row layout--center layout--stretch-x bottom-section">
+  <div class="richtext richtext--center gap--large stretch-x">
+    <div class="content" data-content-limiter="true" data-pixel-perfect="true">
+      <p class="quote-text text--center">"{{ quote }}"</p>
+      <p class="quote-author text--right">- Satoshi Nakamoto</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Base styles */
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* Font styles */
+  .stats-label, h3, .quote-author, .description {
+    font-family: 'Courier New', Courier, monospace;
+  }
+  
+  .stats-value, .progress-text {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+  }
+  
+  /* Top section with Bitcoin logo and progress bar */
+  .top-section {
+    margin-bottom: 10px;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+  
+  /* Middle section with stats */
+  .middle-section {
+    margin: 10px 0;
+    flex: 1 0 auto;
+  }
+  
+  /* Bottom section with quote */
+  .bottom-section {
+    margin-top: 10px;
+    flex: 0 0 auto;
+  }
+  
+  /* Bitcoin logo */
+  .bitcoin-logo {
+    margin-right: 15px;
+  }
+  
+  .bitcoin-symbol {
+    font-size: 50px;
+    font-weight: bold;
+    color: #f7931a;
+    line-height: 1;
+    font-family: Arial, sans-serif;
+  }
+  
+  /* Progress bar */
+  .progress-container {
+    flex-grow: 1;
+    background-color: #e0e0e0;
+    height: 30px;
+    border-radius: 15px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+  
+  .progress-bar {
+    background-color: #f7931a;
+    height: 30px;
+    border-radius: 15px;
+    text-align: center;
+    line-height: 30px;
+    color: white;
+    position: relative;
+  }
+  
+  .progress-text {
+    font-size: 18px;
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    left: 0;
+    font-weight: bold;
+  }
+  
+  /* Stats columns */
+  .stats-column {
+    width: 48%;
+    background-color: rgba(247, 147, 26, 0.1);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.95em;
+    margin: 0 1%;
+  }
+  
+  .stats-column h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+    color: #f7931a;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .stats-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    font-size: 0.95em;
+  }
+  
+  .stats-label {
+    font-weight: bold;
+  }
+  
+  .stats-value {
+    font-size: 1em;
+  }
+  
+  /* Satoshi quote */
+  .richtext {
+    margin: 10px 0;
+    width: 100%;
+  }
+  
+  .quote-text {
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+    line-height: 1.4;
+    font-style: italic;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  
+  .quote-author {
+    margin: 0;
+    font-size: 1em;
+    font-weight: bold;
+  }
+</style>

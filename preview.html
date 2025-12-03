@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bitcoin Supply Tracker Preview</title>
+  <style>
+    /* Base styles */
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+      background-color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    
+    .preview-container {
+      width: 400px;
+      height: 600px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      padding: 20px;
+    }
+    
+    /* Font styles */
+    .stats-label, h3, .quote-author, .description {
+      font-family: 'Courier New', Courier, monospace;
+    }
+    
+    .stats-value, .progress-text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: bold;
+    }
+    
+    /* Top section with Bitcoin logo and progress bar */
+    .top-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 10px 0;
+    }
+    
+    /* Bitcoin logo */
+    .bitcoin-logo {
+      margin-right: 15px;
+    }
+    
+    .bitcoin-symbol {
+      font-size: 50px;
+      font-weight: bold;
+      color: #f7931a;
+      line-height: 1;
+      font-family: Arial, sans-serif;
+    }
+    
+    /* Main container */
+    .supply-stats {
+      width: 100%;
+      margin-top: 20px;
+      padding: 0 10px;
+    }
+    
+    /* Progress bar */
+    .progress-container {
+      flex-grow: 1;
+      background-color: #e0e0e0;
+      height: 30px;
+      border-radius: 15px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      background-color: #f7931a;
+      height: 30px;
+      border-radius: 15px;
+      text-align: center;
+      line-height: 30px;
+      color: white;
+      position: relative;
+      width: 95.03%;
+    }
+    
+    .progress-text {
+      font-size: 18px;
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      left: 0;
+      font-weight: bold;
+    }
+    
+    /* Stats grid */
+    .stats-grid {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+    
+    .stats-column {
+      width: 48%;
+      background-color: rgba(247, 147, 26, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.95em;
+    }
+    
+    .stats-column h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.1em;
+      color: #f7931a;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 0.95em;
+    }
+    
+    .stats-label {
+      font-weight: bold;
+    }
+    
+    .stats-value {
+      font-size: 1em;
+    }
+    
+    /* Description */
+    .description {
+      margin-top: 20px;
+      font-size: 1.1em;
+    }
+    
+    .description p {
+      margin: 8px 0;
+    }
+    
+    /* Satoshi quote */
+    .richtext {
+      margin-top: 20px;
+    }
+    
+    .quote-text {
+      margin: 0 0 10px 0;
+      font-size: 1.1em;
+      line-height: 1.4;
+      font-style: italic;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+    
+    .quote-author {
+      margin: 0;
+      font-size: 1em;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-container">
+    <div class="screen">
+      <div class="view view--full">
+        <div class="layout layout--col layout--stretch layout--center">
+      <div class="supply-stats">
+        <!-- Bitcoin logo and progress bar side by side -->
+        <div class="layout layout--row layout--center layout--stretch-x">
+          <div class="bitcoin-logo">
+            <div class="bitcoin-symbol" data-pixel-perfect="true">₿</div>
+          </div>
+          <div class="content progress-container stretch-x" data-content-limiter="true">
+            <div class="progress-bar">
+              <span class="progress-text" data-pixel-perfect="true">95.03%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="layout layout--row layout--stretch layout--center">
+          <div class="stats-column stretch-x">
+            <h3>Supply Stats</h3>
+            <div class="stats-item">
+              <span class="stats-label">Maximum Supply:</span>
+              <span class="stats-value">20,999,999.9769</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Current Supply:</span>
+              <span class="stats-value">19,956,951.16</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Remaining Supply:</span>
+              <span class="stats-value">1,043,048.82</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Percent Mined:</span>
+              <span class="stats-value">95.03%</span>
+            </div>
+          </div>
+          
+          <div class="stats-column stretch-x">
+            <h3>Halving Info</h3>
+            <div class="stats-item">
+              <span class="stats-label">Current Block:</span>
+              <span class="stats-value">926,296</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Current Reward:</span>
+              <span class="stats-value">3.125 BTC</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Next Halving:</span>
+              <span class="stats-value">Block 1,050,000</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Blocks Remaining:</span>
+              <span class="stats-value">123,704</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Est. Days:</span>
+              <span class="stats-value">~859 days</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-label">Next Reward:</span>
+              <span class="stats-value">1.5625 BTC</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Satoshi quote of the day -->
+        <div class="richtext richtext--center gap--large">
+          <div class="content" data-content-limiter="true" data-pixel-perfect="true">
+            <p class="quote-text text--center">"The root problem with conventional currency is all the trust that's required to make it work."</p>
+            <p class="quote-author text--right">- Satoshi Nakamoto</p>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
